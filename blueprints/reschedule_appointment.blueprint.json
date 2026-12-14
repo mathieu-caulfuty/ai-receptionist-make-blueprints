@@ -1,0 +1,884 @@
+{
+    "name": "reschedule_appointment",
+    "flow": [
+        {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {
+                "hook": 2370792,
+                "maxResults": 1
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": -93,
+                    "y": 16
+                },
+                "restore": {
+                    "parameters": {
+                        "hook": {
+                            "data": {
+                                "editable": "true"
+                            },
+                            "label": "retell_reschedule_appointment"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "hook",
+                        "type": "hook:gateway-webhook",
+                        "label": "Webhook",
+                        "required": true
+                    },
+                    {
+                        "name": "maxResults",
+                        "type": "number",
+                        "label": "Maximum number of results"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 4,
+            "module": "google-calendar:searchEvents",
+            "version": 5,
+            "parameters": {
+                "__IMTCONN__": 3549061
+            },
+            "mapper": {
+                "limit": "10",
+                "timeMax": "{{addMinutes(1.args.old_start_datetime; 30)}}",
+                "timeMin": "{{1.args.old_start_datetime}}",
+                "calendar": "autonia.agence@gmail.com",
+                "singleEvents": true
+            },
+            "metadata": {
+                "designer": {
+                    "x": 218,
+                    "y": 12
+                },
+                "restore": {
+                    "expect": {
+                        "orderBy": {
+                            "mode": "chose",
+                            "label": "Empty"
+                        },
+                        "calendar": {
+                            "mode": "chose",
+                            "label": "autonia.agence@gmail.com (Primary Calendar)"
+                        },
+                        "eventTypes": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google"
+                            },
+                            "label": "google account (autonia.agence@gmail.com)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "calendar",
+                        "type": "select",
+                        "label": "Calendar ID",
+                        "required": true
+                    },
+                    {
+                        "name": "timeMin",
+                        "time": true,
+                        "type": "date",
+                        "label": "Start Date"
+                    },
+                    {
+                        "name": "timeMax",
+                        "time": true,
+                        "type": "date",
+                        "label": "End Date"
+                    },
+                    {
+                        "name": "updatedMin",
+                        "time": true,
+                        "type": "date",
+                        "label": "Updated from"
+                    },
+                    {
+                        "name": "singleEvents",
+                        "type": "boolean",
+                        "label": "Single Events",
+                        "required": true
+                    },
+                    {
+                        "name": "q",
+                        "type": "text",
+                        "label": "Query"
+                    },
+                    {
+                        "name": "eventTypes",
+                        "type": "select",
+                        "label": "Event Types",
+                        "multiple": true,
+                        "validate": {
+                            "enum": [
+                                "default",
+                                "fromGmail",
+                                "focusTime",
+                                "outOfOffice",
+                                "workingLocation"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "orderBy",
+                        "type": "select",
+                        "label": "Order By",
+                        "validate": {
+                            "enum": [
+                                "startTime",
+                                "updated"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 11,
+            "module": "builtin:BasicRouter",
+            "version": 1,
+            "mapper": null,
+            "metadata": {
+                "designer": {
+                    "x": 529,
+                    "y": 9
+                }
+            },
+            "routes": [
+                {
+                    "flow": [
+                        {
+                            "id": 5,
+                            "module": "google-calendar:searchEvents",
+                            "version": 5,
+                            "parameters": {
+                                "__IMTCONN__": 3549061
+                            },
+                            "filter": {
+                                "name": "ancien rdv trouvé",
+                                "conditions": [
+                                    [
+                                        {
+                                            "a": "{{4.`__IMTLENGTH__`}}",
+                                            "b": "0",
+                                            "o": "number:greater"
+                                        }
+                                    ]
+                                ]
+                            },
+                            "mapper": {
+                                "limit": "10",
+                                "timeMax": "{{addMinutes(1.args.new_start_datetime; 30)}}",
+                                "timeMin": "{{1.args.new_start_datetime}}",
+                                "calendar": "autonia.agence@gmail.com",
+                                "singleEvents": true
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 900,
+                                    "y": -1
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "orderBy": {
+                                            "mode": "chose",
+                                            "label": "Empty"
+                                        },
+                                        "calendar": {
+                                            "mode": "chose",
+                                            "label": "autonia.agence@gmail.com (Primary Calendar)"
+                                        },
+                                        "eventTypes": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "google account (autonia.agence@gmail.com)"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "calendar",
+                                        "type": "select",
+                                        "label": "Calendar ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "timeMin",
+                                        "time": true,
+                                        "type": "date",
+                                        "label": "Start Date"
+                                    },
+                                    {
+                                        "name": "timeMax",
+                                        "time": true,
+                                        "type": "date",
+                                        "label": "End Date"
+                                    },
+                                    {
+                                        "name": "updatedMin",
+                                        "time": true,
+                                        "type": "date",
+                                        "label": "Updated from"
+                                    },
+                                    {
+                                        "name": "singleEvents",
+                                        "type": "boolean",
+                                        "label": "Single Events",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "q",
+                                        "type": "text",
+                                        "label": "Query"
+                                    },
+                                    {
+                                        "name": "eventTypes",
+                                        "type": "select",
+                                        "label": "Event Types",
+                                        "multiple": true,
+                                        "validate": {
+                                            "enum": [
+                                                "default",
+                                                "fromGmail",
+                                                "focusTime",
+                                                "outOfOffice",
+                                                "workingLocation"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "orderBy",
+                                        "type": "select",
+                                        "label": "Order By",
+                                        "validate": {
+                                            "enum": [
+                                                "startTime",
+                                                "updated"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "limit",
+                                        "type": "uinteger",
+                                        "label": "Limit"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 6,
+                            "module": "builtin:BasicRouter",
+                            "version": 1,
+                            "mapper": null,
+                            "metadata": {
+                                "designer": {
+                                    "x": 1200,
+                                    "y": 0
+                                }
+                            },
+                            "routes": [
+                                {
+                                    "flow": [
+                                        {
+                                            "id": 7,
+                                            "module": "google-calendar:updateAnEvent",
+                                            "version": 5,
+                                            "parameters": {
+                                                "__IMTCONN__": 3549061
+                                            },
+                                            "filter": {
+                                                "name": "modification libre",
+                                                "conditions": [
+                                                    [
+                                                        {
+                                                            "a": "{{5.`__IMTLENGTH__`}}",
+                                                            "b": "0",
+                                                            "o": "text:equal"
+                                                        }
+                                                    ]
+                                                ]
+                                            },
+                                            "mapper": {
+                                                "end": "{{addMinutes(1.args.new_start_datetime; 30)}}",
+                                                "event": "{{5.id}}",
+                                                "start": "{{1.args.new_start_datetime}}",
+                                                "append": false,
+                                                "summary": "RDV Présentation",
+                                                "calendar": "autonia.agence@gmail.com",
+                                                "allDayEvent": false,
+                                                "guestPermissions": {}
+                                            },
+                                            "metadata": {
+                                                "designer": {
+                                                    "x": 1500,
+                                                    "y": -150
+                                                },
+                                                "restore": {
+                                                    "expect": {
+                                                        "colorId": {
+                                                            "mode": "chose",
+                                                            "label": "Empty"
+                                                        },
+                                                        "calendar": {
+                                                            "mode": "edit"
+                                                        },
+                                                        "attendees": {
+                                                            "mode": "chose"
+                                                        },
+                                                        "overrides": {
+                                                            "mode": "chose"
+                                                        },
+                                                        "recurrence": {
+                                                            "mode": "chose"
+                                                        },
+                                                        "visibility": {
+                                                            "mode": "chose",
+                                                            "label": "Empty"
+                                                        },
+                                                        "allDayEvent": {
+                                                            "mode": "chose"
+                                                        },
+                                                        "attachments": {
+                                                            "mode": "chose"
+                                                        },
+                                                        "sendUpdates": {
+                                                            "mode": "chose",
+                                                            "label": "Empty"
+                                                        },
+                                                        "transparency": {
+                                                            "mode": "chose",
+                                                            "label": "Empty"
+                                                        }
+                                                    },
+                                                    "parameters": {
+                                                        "__IMTCONN__": {
+                                                            "data": {
+                                                                "scoped": "true",
+                                                                "connection": "google"
+                                                            },
+                                                            "label": "google account (autonia.agence@gmail.com)"
+                                                        }
+                                                    }
+                                                },
+                                                "parameters": [
+                                                    {
+                                                        "name": "__IMTCONN__",
+                                                        "type": "account:google",
+                                                        "label": "Connection",
+                                                        "required": true
+                                                    }
+                                                ],
+                                                "expect": [
+                                                    {
+                                                        "mode": "edit",
+                                                        "name": "calendar",
+                                                        "type": "select",
+                                                        "label": "Calendar ID",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "event",
+                                                        "type": "any",
+                                                        "label": "Event ID",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "colorId",
+                                                        "type": "select",
+                                                        "label": "Color"
+                                                    },
+                                                    {
+                                                        "name": "summary",
+                                                        "type": "text",
+                                                        "label": "Event Name"
+                                                    },
+                                                    {
+                                                        "name": "start",
+                                                        "time": true,
+                                                        "type": "date",
+                                                        "label": "Start Date"
+                                                    },
+                                                    {
+                                                        "name": "end",
+                                                        "time": true,
+                                                        "type": "date",
+                                                        "label": "End Date"
+                                                    },
+                                                    {
+                                                        "name": "duration",
+                                                        "type": "time",
+                                                        "label": "Duration"
+                                                    },
+                                                    {
+                                                        "name": "allDayEvent",
+                                                        "type": "boolean",
+                                                        "label": "All Day Event",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "description",
+                                                        "type": "text",
+                                                        "label": "Description"
+                                                    },
+                                                    {
+                                                        "name": "location",
+                                                        "type": "text",
+                                                        "label": "Location"
+                                                    },
+                                                    {
+                                                        "name": "useDefault",
+                                                        "type": "boolean",
+                                                        "label": "Use the default reminder settings for this event"
+                                                    },
+                                                    {
+                                                        "name": "overrides",
+                                                        "spec": [
+                                                            {
+                                                                "name": "method",
+                                                                "type": "select",
+                                                                "label": "Method",
+                                                                "options": [
+                                                                    {
+                                                                        "label": "Email",
+                                                                        "value": "email"
+                                                                    },
+                                                                    {
+                                                                        "label": "Pop-up",
+                                                                        "value": "popup"
+                                                                    }
+                                                                ],
+                                                                "required": true
+                                                            },
+                                                            {
+                                                                "name": "minutes",
+                                                                "type": "uinteger",
+                                                                "label": "Minutes",
+                                                                "required": true,
+                                                                "validate": {
+                                                                    "max": 40320
+                                                                }
+                                                            }
+                                                        ],
+                                                        "type": "array",
+                                                        "label": "Reminders",
+                                                        "validate": {
+                                                            "maxItems": 5
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "attendees",
+                                                        "spec": [
+                                                            {
+                                                                "name": "displayName",
+                                                                "type": "text",
+                                                                "label": "Name"
+                                                            },
+                                                            {
+                                                                "name": "email",
+                                                                "type": "email",
+                                                                "label": "Email",
+                                                                "required": true
+                                                            }
+                                                        ],
+                                                        "type": "array",
+                                                        "label": "Attendees"
+                                                    },
+                                                    {
+                                                        "name": "append",
+                                                        "type": "boolean",
+                                                        "label": "Append the Attendees",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "transparency",
+                                                        "type": "select",
+                                                        "label": "Show me as",
+                                                        "validate": {
+                                                            "enum": [
+                                                                "opaque",
+                                                                "transparent"
+                                                            ]
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "visibility",
+                                                        "type": "select",
+                                                        "label": "Visibility",
+                                                        "validate": {
+                                                            "enum": [
+                                                                "default",
+                                                                "public",
+                                                                "private"
+                                                            ]
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "sendUpdates",
+                                                        "type": "select",
+                                                        "label": "Send notifications about the event creation",
+                                                        "validate": {
+                                                            "enum": [
+                                                                "all",
+                                                                "externalOnly",
+                                                                "none"
+                                                            ]
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "guestPermissions",
+                                                        "spec": [
+                                                            {
+                                                                "name": "guestsCanModify",
+                                                                "type": "boolean",
+                                                                "label": "Modify event"
+                                                            },
+                                                            {
+                                                                "name": "guestsCanInviteOthers",
+                                                                "type": "boolean",
+                                                                "label": "Invite others"
+                                                            },
+                                                            {
+                                                                "name": "guestsCanSeeOtherGuests",
+                                                                "type": "boolean",
+                                                                "label": "See guest list"
+                                                            }
+                                                        ],
+                                                        "type": "collection",
+                                                        "label": "Guest Permissions"
+                                                    },
+                                                    {
+                                                        "name": "recurrence",
+                                                        "spec": {
+                                                            "name": "value",
+                                                            "type": "text",
+                                                            "label": "Value"
+                                                        },
+                                                        "type": "array",
+                                                        "label": "Recurrence"
+                                                    },
+                                                    {
+                                                        "name": "attachments",
+                                                        "spec": [
+                                                            {
+                                                                "name": "fileUrl",
+                                                                "type": "url",
+                                                                "label": "File URL",
+                                                                "required": true
+                                                            }
+                                                        ],
+                                                        "type": "array",
+                                                        "label": "Attachments"
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        {
+                                            "id": 8,
+                                            "module": "gateway:WebhookRespond",
+                                            "version": 1,
+                                            "parameters": {},
+                                            "mapper": {
+                                                "body": "{\r\n  \"status\": \"rescheduled\"\r\n}",
+                                                "status": "200",
+                                                "headers": []
+                                            },
+                                            "metadata": {
+                                                "designer": {
+                                                    "x": 1800,
+                                                    "y": -150
+                                                },
+                                                "restore": {
+                                                    "expect": {
+                                                        "headers": {
+                                                            "mode": "chose"
+                                                        }
+                                                    }
+                                                },
+                                                "expect": [
+                                                    {
+                                                        "name": "status",
+                                                        "type": "uinteger",
+                                                        "label": "Status",
+                                                        "required": true,
+                                                        "validate": {
+                                                            "min": 100
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "body",
+                                                        "type": "any",
+                                                        "label": "Body"
+                                                    },
+                                                    {
+                                                        "name": "headers",
+                                                        "spec": [
+                                                            {
+                                                                "name": "key",
+                                                                "type": "text",
+                                                                "label": "Key",
+                                                                "required": true,
+                                                                "validate": {
+                                                                    "max": 256
+                                                                }
+                                                            },
+                                                            {
+                                                                "name": "value",
+                                                                "type": "text",
+                                                                "label": "Value",
+                                                                "required": true,
+                                                                "validate": {
+                                                                    "max": 4096
+                                                                }
+                                                            }
+                                                        ],
+                                                        "type": "array",
+                                                        "label": "Custom headers",
+                                                        "validate": {
+                                                            "maxItems": 16
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "flow": [
+                                        {
+                                            "id": 9,
+                                            "module": "gateway:WebhookRespond",
+                                            "version": 1,
+                                            "parameters": {},
+                                            "filter": {
+                                                "name": "modification pas libre",
+                                                "conditions": [
+                                                    [
+                                                        {
+                                                            "a": "{{5.`__IMTLENGTH__`}}",
+                                                            "b": "0",
+                                                            "o": "number:greater"
+                                                        }
+                                                    ]
+                                                ]
+                                            },
+                                            "mapper": {
+                                                "body": "{\r\n  \"status\": \"nouveau créneau pas disponible\"\r\n}",
+                                                "status": "200",
+                                                "headers": []
+                                            },
+                                            "metadata": {
+                                                "designer": {
+                                                    "x": 1500,
+                                                    "y": 150
+                                                },
+                                                "restore": {
+                                                    "expect": {
+                                                        "headers": {
+                                                            "mode": "chose"
+                                                        }
+                                                    }
+                                                },
+                                                "expect": [
+                                                    {
+                                                        "name": "status",
+                                                        "type": "uinteger",
+                                                        "label": "Status",
+                                                        "required": true,
+                                                        "validate": {
+                                                            "min": 100
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "body",
+                                                        "type": "any",
+                                                        "label": "Body"
+                                                    },
+                                                    {
+                                                        "name": "headers",
+                                                        "spec": [
+                                                            {
+                                                                "name": "key",
+                                                                "type": "text",
+                                                                "label": "Key",
+                                                                "required": true,
+                                                                "validate": {
+                                                                    "max": 256
+                                                                }
+                                                            },
+                                                            {
+                                                                "name": "value",
+                                                                "type": "text",
+                                                                "label": "Value",
+                                                                "required": true,
+                                                                "validate": {
+                                                                    "max": 4096
+                                                                }
+                                                            }
+                                                        ],
+                                                        "type": "array",
+                                                        "label": "Custom headers",
+                                                        "validate": {
+                                                            "maxItems": 16
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "flow": [
+                        {
+                            "id": 12,
+                            "module": "gateway:WebhookRespond",
+                            "version": 1,
+                            "parameters": {},
+                            "filter": {
+                                "name": "ancien rdv pas trouvé",
+                                "conditions": [
+                                    [
+                                        {
+                                            "a": "{{4.`__IMTLENGTH__`}}",
+                                            "b": "0",
+                                            "o": "text:equal"
+                                        }
+                                    ]
+                                ]
+                            },
+                            "mapper": {
+                                "body": "{\r\n  \"status\": \"je n'ai pas trouvé votre rdv initial\"\r\n}",
+                                "status": "200",
+                                "headers": []
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 683,
+                                    "y": 373
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "headers": {
+                                            "mode": "chose"
+                                        }
+                                    }
+                                },
+                                "expect": [
+                                    {
+                                        "name": "status",
+                                        "type": "uinteger",
+                                        "label": "Status",
+                                        "required": true,
+                                        "validate": {
+                                            "min": 100
+                                        }
+                                    },
+                                    {
+                                        "name": "body",
+                                        "type": "any",
+                                        "label": "Body"
+                                    },
+                                    {
+                                        "name": "headers",
+                                        "spec": [
+                                            {
+                                                "name": "key",
+                                                "type": "text",
+                                                "label": "Key",
+                                                "required": true,
+                                                "validate": {
+                                                    "max": 256
+                                                }
+                                            },
+                                            {
+                                                "name": "value",
+                                                "type": "text",
+                                                "label": "Value",
+                                                "required": true,
+                                                "validate": {
+                                                    "max": 4096
+                                                }
+                                            }
+                                        ],
+                                        "type": "array",
+                                        "label": "Custom headers",
+                                        "validate": {
+                                            "maxItems": 16
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
